@@ -1,0 +1,55 @@
+name: Watch Dogs (Android)
+
+on:
+  push:
+    paths:
+      - "watchdogs-android/**"
+      - ".github/workflows/watchdogs-android.yml"
+  pull_request:
+    paths:
+      - "watchdogs-android/**"
+  workflow_dispatch:
+
+# contents: write – potrzebne, żeby opublikować APK jako wydanie (Release).
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: watchdogs-android
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: gradle/actions/setup-gradle@v5
+
+      - name: Testy jednostkowe + budowa APK
+        run: ./gradlew testDebugUnitTest assembleDebug --stacktrace
+
+      - name: Wyślij APK jako artefakt
+        uses: actions/upload-artifact@v6
+        with:
+          name: watchdogs-debug-apk
+          path: watchdogs-android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+
+      # Artefakty z Actions pobierze tylko zalogowany użytkownik.
+      # Wydanie (Release) w publicznym repo pobierze każdy – stały link do najnowszej wersji.
+      - name: Opublikuj APK jako wydanie "watchdogs-latest"
+        if: github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp app/build/outputs/apk/debug/app-debug.apk watchdogs.apk
+          gh release delete watchdogs-latest --yes --cleanup-tag || true
+          gh release create watchdogs-latest watchdogs.apk \
+            --target "$GITHUB_SHA" --prerelease \
+            --title "Watch Dogs – najnowsza wersja testowa" \
+            --notes "Zbudowano z commita $GITHUB_SHA. Pobierz watchdogs.apk na telefonie i zainstaluj."

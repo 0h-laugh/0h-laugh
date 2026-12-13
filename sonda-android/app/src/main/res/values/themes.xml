@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <!-- Motyw okna przed załadowaniem Compose (np. ekran startowy). Resztę stylu robi Compose. -->
-    <style name="Theme.Sonda" parent="android:Theme.Material.NoActionBar">
-        <item name="android:windowBackground">@color/sonda_bg</item>
-        <item name="android:statusBarColor">@android:color/transparent</item>
-        <item name="android:navigationBarColor">@android:color/transparent</item>
-    </style>
-</resources>
