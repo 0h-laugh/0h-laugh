@@ -154,8 +154,21 @@ fun NfcScreen() {
             StatusText(status, if (statusColor == Muted) TextHi else statusColor)
 
             when (mode) {
-                Mode.READ -> if (sections.isNotEmpty()) NeonButton("kopiuj raport", color = Muted) {
-                    clipboard.setText(AnnotatedString(sections.joinToString("\n") { it.asText() }))
+                Mode.READ -> {
+                    if (sections.isNotEmpty()) NeonButton("kopiuj raport", color = Muted) {
+                        clipboard.setText(AnnotatedString(sections.joinToString("\n") { it.asText() }))
+                    }
+                    HudPanel("telefon nic nie wykrywa?", color = Warn) {
+                        Text("Jeśli przykładasz brelok albo kartę i telefon zupełnie nie reaguje (żadnego pyknięcia, " +
+                            "pustki na ekranie) – to prawie na pewno chip 125 kHz (LF), np. do starego domofonu.",
+                            color = TextHi, style = MaterialTheme.typography.bodyMedium)
+                        Text("Telefon ma antenę tylko na 13,56 MHz, więc chipów 125 kHz fizycznie nie widzi – żadna " +
+                            "aplikacja tego nie obejdzie. Do nich potrzebna jest osobna kopiarka LF (~30–60 zł), " +
+                            "która przepisze numer na pusty brelok, naklejkę lub opaskę.",
+                            color = Muted, style = MaterialTheme.typography.bodyMedium)
+                        Text("Jeśli natomiast coś się pokazuje powyżej – masz chip 13,56 MHz i jesteś we właściwym miejscu.",
+                            color = Muted, style = MaterialTheme.typography.bodyMedium)
+                    }
                 }
                 Mode.WRITE -> HudPanel("szablon") {
                     Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
