@@ -77,7 +77,7 @@ const val APP_NAME = "WATCH_DOGS"
 /** Moduły. Nowy moduł = wpis tutaj + gałąź w `when` w Content(). */
 enum class Screen(val title: String, val tag: String, val description: String) {
     Home(APP_NAME, "", ""),
-    SmartHome("Dom", "GOOGLE CAST · WAKE-ON-LAN", "Steruj swoimi głośnikami i TV: głośność, pauza, stop, wyświetlanie filmów i zdjęć, wybudzanie komputera."),
+    SmartHome("Dom", "13 PROTOKOŁÓW · AUTO-WYKRYWANIE", "Uniwersalny pilot: sam znajduje światła, gniazdka, TV i głośniki w każdej sieci i daje do nich przyciski. Sceny, pilot TV, Wake-on-LAN."),
     Radar("Radar", "BLUETOOTH LE · WI-FI", "Mapa wszystkiego, co nadaje wokół ciebie. Profil każdego urządzenia."),
     Trackers("Anty-śledzenie", "AIRTAG · SMARTTAG · TILE", "Wykrywa lokalizatory, które jadą z tobą, i pomaga je namierzyć."),
     Lan("Skaner sieci", "TCP · MDNS · AUDYT", "Kto siedzi w twoim Wi-Fi, jakie ma otwarte porty i co jest dziurawe."),
