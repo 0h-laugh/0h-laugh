@@ -20,12 +20,12 @@ sekcję „Jak to działa?” i ćwiczenie do zrobienia samemu.
 
 ## Jak zainstalować na telefonie (bez komputera)
 
-1. Każdy push do repo uruchamia **GitHub Actions** (`.github/workflows/sonda-android.yml`):
-   testy jednostkowe + budowa APK.
-2. Wejdź na GitHub → zakładka **Actions** → ostatni zielony przebieg „Sonda (Android)”.
-3. Na dole w **Artifacts** pobierz `sonda-debug-apk` (to ZIP z plikiem `app-debug.apk`).
-4. Rozpakuj ZIP w aplikacji Pliki, kliknij APK i zezwól na instalację z tego źródła.
+Każdy push uruchamia **GitHub Actions** (`.github/workflows/sonda-android.yml`): testy, budowa APK
+i publikacja wydania `sonda-latest`. Najnowsza wersja zawsze jest pod tym samym linkiem:
 
+**https://github.com/0h-laugh/0h-laugh/releases/download/sonda-latest/sonda.apk**
+
+Otwórz go na telefonie, pobierz plik i zainstaluj (zezwól na instalację z tego źródła).
 APK jest podpisany stałym kluczem debug (`app/debug.keystore`), więc kolejne wersje instalują się
 jako aktualizacja.
 
