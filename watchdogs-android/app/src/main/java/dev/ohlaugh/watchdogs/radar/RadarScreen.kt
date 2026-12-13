@@ -34,6 +34,7 @@ import androidx.compose.ui.unit.dp
 import dev.ohlaugh.watchdogs.core.BleDecode
 import dev.ohlaugh.watchdogs.core.Category
 import dev.ohlaugh.watchdogs.core.DeviceClassifier
+import dev.ohlaugh.watchdogs.core.MacVendor
 import dev.ohlaugh.watchdogs.core.TrackerRisk
 import dev.ohlaugh.watchdogs.core.toHex
 import dev.ohlaugh.watchdogs.recon.ReconEngine
@@ -115,6 +116,9 @@ fun RadarScreen(engine: ReconEngine) {
                 "Typ urządzenia aplikacja zgaduje z „podpisu” w pakietach: ID producenta, usług i nazwy. Kod: core/Advert.kt.",
                 "Telefony i słuchawki co kilkanaście minut zmieniają adres MAC, żeby utrudnić śledzenie – " +
                     "dlatego to samo urządzenie może po chwili pojawić się jako nowe.",
+                "W profilu („Typ adresu”) widać, czy adres jest prywatny (losowany – zielony) czy stały (żółty). " +
+                    "Po dwóch najstarszych bitach pierwszego bajtu Bluetooth rozróżnia te typy. Tylko stały adres " +
+                    "zdradza producenta (pierwsze 3 bajty = OUI nadane przez IEEE). Kod: core/MacVendor.kt.",
             )
         }
     }
@@ -227,6 +231,8 @@ fun ProfileCard(t: Track, engine: ReconEngine) {
         KeyValue("Typ", t.profile.label)
         t.advert.manufacturer.forEach { (id, data) -> KeyValue("Producent", BleDecode.describe(id, data)) }
         KeyValue("Adres", t.address, mono = true)
+        val addr = MacVendor.addressType(t.address)
+        KeyValue("Typ adresu", MacVendor.describe(t.address), valueColor = if (addr.private) Ok else Warn)
         KeyValue("Sygnał", "${t.rssi} dBm  (~%.1f m)".format(BleDecode.distanceMeters(t.rssi)))
         KeyValue("Widziany", "od ${minutesAgo(engine.now - t.firstSeen)} · ${t.packets} pakietów")
         KeyValue("Połączalny", if (t.connectable) "tak" else "nie – tylko nadaje")
@@ -238,6 +244,13 @@ fun ProfileCard(t: Track, engine: ReconEngine) {
         Sparkline(t.history, col)
         Text("WNIOSEK: ${DeviceClassifier.insight(t.profile)}", color = col, style = MaterialTheme.typography.bodyMedium,
             modifier = Modifier.padding(top = 4.dp))
+        Text(
+            if (addr.private)
+                "PRYWATNOŚĆ: adres jest losowany co kilka minut, żeby nie dało się śledzić tego urządzenia po MAC-u. Dobrze."
+            else
+                "PRYWATNOŚĆ: stały adres — to urządzenie można namierzać po MAC-u w nieskończoność. Starszy sprzęt i tani IoT tak mają.",
+            color = Muted, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 2.dp),
+        )
         var raw by remember(t.address) { mutableStateOf(false) }
         Text(if (raw) "[-] surowe dane" else "[+] surowe dane", color = Muted, style = MaterialTheme.typography.labelSmall,
             modifier = Modifier.clickable { raw = !raw }.padding(top = 6.dp))

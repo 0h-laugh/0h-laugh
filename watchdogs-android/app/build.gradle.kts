@@ -12,8 +12,8 @@ android {
         applicationId = "dev.ohlaugh.watchdogs"
         minSdk = 26          // Android 8.0
         targetSdk = 35
-        versionCode = 4
-        versionName = "0.4.0"
+        versionCode = 5
+        versionName = "0.4.1"
     }
 
     // Stały klucz debug w repo: każda kompilacja z GitHub Actions jest podpisana
