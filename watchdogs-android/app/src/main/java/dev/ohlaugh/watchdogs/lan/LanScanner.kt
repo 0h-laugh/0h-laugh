@@ -98,26 +98,29 @@ class LanScanner(private val context: Context) {
         val limiter = Semaphore(96) // maks. 96 połączeń naraz – więcej zapchałoby router
         val done = AtomicInteger()
 
-        hosts.map { ip ->
-            async(Dispatchers.IO) {
-                val results = ports.map { port -> async { limiter.withPermit { port to probe(ip, port, 400) } } }.awaitAll()
-                val open = results.filter { it.second == Probe.OPEN }.map { it.first }
-                val alive = ip == info.ip || ip == info.gateway || results.any { it.second != Probe.SILENT }
-                if (alive) {
-                    val hostname = withTimeoutOrNull(2500) {
-                        runInterruptible { InetAddress.getByName(ip).canonicalHostName }
-                    }?.takeIf { it != ip }
-                    val bannerPort = listOf(80, 8080, 443).firstOrNull { it in open && it != 443 }
-                    val banner = bannerPort?.let { httpBanner(ip, it) }
-                    val isGw = ip == info.gateway
-                    val host = LanHost(ip, open, hostname, banner, isGw, ip == info.ip,
-                        if (ip == info.ip) "Ten telefon" else Ports.guessDevice(open.toSet(), isGw, hostname, banner))
-                    withContext(Dispatchers.Main) { onHost(host) }
+        // Paczkami po 24 adresy – pasek postępu rośnie równo, a router nie dostaje 7 tys. połączeń naraz.
+        for (batch in hosts.chunked(24)) {
+            batch.map { ip ->
+                async(Dispatchers.IO) {
+                    val results = ports.map { port -> async { limiter.withPermit { port to probe(ip, port, 400) } } }.awaitAll()
+                    val open = results.filter { it.second == Probe.OPEN }.map { it.first }
+                    val alive = ip == info.ip || ip == info.gateway || results.any { it.second != Probe.SILENT }
+                    if (alive) {
+                        val hostname = withTimeoutOrNull(2500) {
+                            runInterruptible { InetAddress.getByName(ip).canonicalHostName }
+                        }?.takeIf { it != ip }
+                        val bannerPort = listOf(80, 8080, 443).firstOrNull { it in open && it != 443 }
+                        val banner = bannerPort?.let { httpBanner(ip, it) }
+                        val isGw = ip == info.gateway
+                        val host = LanHost(ip, open, hostname, banner, isGw, ip == info.ip,
+                            if (ip == info.ip) "Ten telefon" else Ports.guessDevice(open.toSet(), isGw, hostname, banner))
+                        withContext(Dispatchers.Main) { onHost(host) }
+                    }
+                    val d = done.incrementAndGet()
+                    withContext(Dispatchers.Main) { onProgress(d, hosts.size) }
                 }
-                val d = done.incrementAndGet()
-                withContext(Dispatchers.Main) { onProgress(d, hosts.size) }
-            }
-        }.awaitAll()
+            }.awaitAll()
+        }
     }
 
     // ---------------------------------------------------------------- mDNS

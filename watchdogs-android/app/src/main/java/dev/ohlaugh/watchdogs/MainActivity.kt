@@ -44,6 +44,7 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import dev.ohlaugh.watchdogs.core.TrackerRisk
 import dev.ohlaugh.watchdogs.device.DeviceScreen
+import dev.ohlaugh.watchdogs.home.HomeControlScreen
 import dev.ohlaugh.watchdogs.lan.LanScreen
 import dev.ohlaugh.watchdogs.nfc.NfcScreen
 import dev.ohlaugh.watchdogs.radar.RadarScreen
@@ -76,6 +77,7 @@ const val APP_NAME = "WATCH_DOGS"
 /** Moduły. Nowy moduł = wpis tutaj + gałąź w `when` w Content(). */
 enum class Screen(val title: String, val tag: String, val description: String) {
     Home(APP_NAME, "", ""),
+    SmartHome("Dom", "GOOGLE CAST · WAKE-ON-LAN", "Steruj swoimi głośnikami i TV: głośność, pauza, stop, wyświetlanie filmów i zdjęć, wybudzanie komputera."),
     Radar("Radar", "BLUETOOTH LE · WI-FI", "Mapa wszystkiego, co nadaje wokół ciebie. Profil każdego urządzenia."),
     Trackers("Anty-śledzenie", "AIRTAG · SMARTTAG · TILE", "Wykrywa lokalizatory, które jadą z tobą, i pomaga je namierzyć."),
     Lan("Skaner sieci", "TCP · MDNS · AUDYT", "Kto siedzi w twoim Wi-Fi, jakie ma otwarte porty i co jest dziurawe."),
@@ -132,6 +134,7 @@ fun App() {
                     Screen.Home -> HomeScreen(engine, onOpen = { screen = it }) {
                         permLauncher.launch(ReconEngine.requiredPermissions())
                     }
+                    Screen.SmartHome -> HomeControlScreen()
                     Screen.Radar -> RadarScreen(engine)
                     Screen.Trackers -> TrackerScreen(engine)
                     Screen.Lan -> LanScreen()

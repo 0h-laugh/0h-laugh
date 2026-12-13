@@ -59,6 +59,7 @@ object Ports {
             32400 in open -> "Serwer Plex"
             1883 in open || 8883 in open -> "Broker MQTT (smart home)"
             "synology" in h || "nas" in h || (445 in open && 5000 in open) -> "NAS (dysk sieciowy)"
+            "ubuntu" in h || "debian" in h || "apache" in h || "nginx" in h -> "Serwer Linux z WWW"
             7000 in open && 548 in open -> "Mac"
             7000 in open -> "Urządzenie AirPlay (Apple TV / Mac / głośnik)"
             3389 in open || 139 in open || 445 in open -> "Komputer z Windows"
